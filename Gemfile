@@ -1,21 +1,23 @@
 source "https://rubygems.org"
 
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
-git_source(:bc)     { |repo| "https://github.com/basecamp/#{repo}" }
 
 # Rails
 gem "rails", github: "rails/rails", branch: "main"
+gem "ostruct"
+gem "benchmark"
 
 # Drivers
-gem "sqlite3", "~> 2.7"
-gem "redis", "~> 5.4"
+gem "sqlite3"
+gem "redis", "~> 6.1"
 
 # Deployment
-gem "puma", "~> 6.6"
+gem "puma", "~> 8.0"
+gem "coax", "~> 0.2.5"
 
 # Jobs
-gem "resque", "~> 2.7.0"
-gem "resque-pool", "~> 0.7.1"
+gem "resque", "~> 3.2.0"
+gem "resque-pool", "~> 0.8.0"
 
 # Assets
 gem "propshaft", github: "rails/propshaft"
@@ -25,8 +27,12 @@ gem "importmap-rails", github: "rails/importmap-rails"
 gem "turbo-rails", github: "hotwired/turbo-rails"
 gem "stimulus-rails"
 
+# Rich text
+gem "lexxy", "~> 1.0.4"
+
 # Media handling
 gem "image_processing", ">= 1.2"
+gem "ruby-vips", require: false
 
 # Telemetry
 gem "sentry-ruby"
@@ -39,16 +45,21 @@ gem "rqrcode"
 gem "rails_autolink"
 gem "geared_pagination"
 gem "jbuilder"
-gem "net-http-persistent"
-gem "kredis"
+gem "surfguard", github: "basecamp/surfguard" # The SSRF address policy behind RestrictedHTTP
 gem "platform_agent"
 gem "thruster"
+gem "rubyzip", require: "zip"
 
 group :development, :test do
   gem "debug"
   gem "rubocop-rails-omakase", require: false
+  gem "bundler-audit", require: false
   gem "faker", require: false
   gem "brakeman", require: false
+end
+
+group :development do
+  gem "mailbin"
 end
 
 group :test do

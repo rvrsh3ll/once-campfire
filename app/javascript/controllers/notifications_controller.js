@@ -6,7 +6,7 @@ import { getCookie, setCookie } from "lib/cookie"
 
 export default class extends Controller {
   static values = { subscriptionsUrl: String }
-  static targets = [ "notAllowedNotice", "bell", "details" ]
+  static targets = [ "notAllowedNotice", "noPushServiceNotice", "braveHelp", "otherBrowserHelp", "bell", "details" ]
   static classes = [ "attention" ]
 
   async connect() {
@@ -30,7 +30,7 @@ export default class extends Controller {
 
   async attemptToSubscribe() {
     if (this.#allowed) {
-      const registration = await this.#serviceWorkerRegistration || await this.#registerServiceWorker()
+      const registration = await this.#activeServiceWorkerRegistration()
 
       switch(Notification.permission) {
         case "denied":  { this.#revealNotAllowedNotice(); break }
@@ -60,7 +60,12 @@ export default class extends Controller {
   }
 
   get #serviceWorkerRegistration() {
-    return navigator.serviceWorker.getRegistration(window.location.host)
+    return navigator.serviceWorker.getRegistration(window.location.origin)
+  }
+
+  async #activeServiceWorkerRegistration() {
+    await this.#serviceWorkerRegistration || await this.#registerServiceWorker()
+    return navigator.serviceWorker.ready
   }
 
   #registerServiceWorker() {
@@ -96,17 +101,32 @@ export default class extends Controller {
   }
 
   async #subscribe(registration) {
-    registration.pushManager
-      .subscribe({ userVisibleOnly: true, applicationServerKey: this.#vapidPublicKey })
-      .then(subscription => {
-        this.#syncPushSubscription(subscription)
-        this.dispatch("ready")
-      })
+    try {
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.#vapidPublicKey })
+      this.#syncPushSubscription(subscription)
+      this.dispatch("ready")
+    } catch (error) {
+      // Brave turns its push service off by default, and ungoogled Chromiums like Helium don't have one
+      if (error.name === "AbortError") {
+        this.#revealNoPushServiceNotice()
+      } else {
+        throw error
+      }
+    }
+  }
+
+  #revealNoPushServiceNotice() {
+    const brave = Boolean(navigator.brave)
+
+    this.braveHelpTarget.hidden = !brave
+    this.otherBrowserHelpTarget.hidden = brave
+    this.noPushServiceNoticeTarget.showModal()
   }
 
   async #syncPushSubscription(subscription) {
     const response = await post(this.subscriptionsUrlValue, { body: this.#extractJsonPayloadAsString(subscription), responseKind: "turbo-stream" })
-    if (!response.ok) subscription.unsubscribe()
+    // Only a refused endpoint is for good. A session signed out mid-request posts it again after signing in.
+    if (response.unprocessableEntity) subscription.unsubscribe()
   }
 
   async #requestPermissionAndSubscribe(registration) {

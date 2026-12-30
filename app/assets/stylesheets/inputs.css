@@ -42,6 +42,36 @@
   --input-background: transparent;
 }
 
+.input--select {
+  --input-background: var(--color-bg);
+  --input-padding: 0.35em 2em 0.35em 0.7em;
+
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.6em center;
+  background-repeat: no-repeat;
+  background-size: 0.9em;
+  cursor: pointer;
+  flex-shrink: 0;
+  inline-size: auto;
+
+  html[data-color-scheme="dark"] & {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-color-scheme]) & {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+  }
+
+  @media (forced-colors: active) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 0.7em;
+  }
+}
+
 .input--invisible {
   background-color: transparent;
   block-size: 5px;
@@ -64,6 +94,10 @@
 
     filter: var(--hover-filter);
     box-shadow: 0 0 0 var(--hover-size) var(--hover-color);
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
   }
 
   .input {
@@ -107,6 +141,7 @@
     block-size: 100%;
     border: 0;
     border-radius: 50%;
+    color: transparent;
     inline-size: 100%;
     overflow: clip;
     padding: 0;
@@ -135,6 +170,7 @@
 .switch {
   block-size: 1.75em;
   display: inline-flex;
+  flex-shrink: 0;
   inline-size: 3em;
   position: relative;
   border-radius: 2em;
@@ -143,6 +179,17 @@
     &:where(:not(:active):hover) .switch__btn {
       filter: brightness(0.7);
       box-shadow: none;
+    }
+
+    /* Darkening a dark track would sink it into the black knob of a switch that's off: lighten it instead */
+    html[data-color-scheme="dark"] &:where(:not(:active):hover) .switch__input:not(:checked) + .switch__btn {
+      filter: brightness(1.3);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-color-scheme]) &:where(:not(:active):hover) .switch__input:not(:checked) + .switch__btn {
+        filter: brightness(1.3);
+      }
     }
   }
 
@@ -162,7 +209,7 @@
 }
 
 .switch__btn {
-  background-color: var(--color-border-darker);
+  background-color: var(--color-switch-track);
   border-radius: 2em;
   cursor: pointer;
   inset: 0;
@@ -191,6 +238,27 @@
 
     &::before {
       transform: translateX(1.2em);
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+
+    &::before {
+      background-color: CanvasText;
+    }
+
+    .switch:focus-within & {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    .switch__input:checked + & {
+      background-color: CanvasText;
+
+      &::before {
+        background-color: Canvas;
+      }
     }
   }
 }

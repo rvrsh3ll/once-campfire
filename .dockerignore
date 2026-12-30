@@ -45,5 +45,11 @@
 # Ignore ignore
 .dockerignore
 
+# Don't include our README
+/README.md
+
 # Ignore test files
 /test/
+
+# Agent session state — worktrees under .claude/ are whole extra checkouts of this repo
+.claude

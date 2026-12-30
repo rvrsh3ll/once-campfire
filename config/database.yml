@@ -6,9 +6,15 @@
 #
 default: &default
   adapter: sqlite3
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10 } %>
+  # At least 2, as a single background job process also transcodes videos on a thread of its own
+  pool: <%= [ ENV.fetch("RAILS_MAX_THREADS", 10).to_i, 2 ].max %>
   timeout: 5000
   default_transaction_mode: immediate
+  # Checkpoint on a background connection instead (SqliteWalCheckpoint).
+  # Non-test processes start a contender; forking servers stop before fork and
+  # start again in the child so the flock is never inherited.
+  pragmas:
+    wal_autocheckpoint: 0
 
 development:
   primary:

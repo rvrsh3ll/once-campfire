@@ -32,11 +32,7 @@
     }
 
     img:not([class]) {
-      filter: invert(0);
-
-      @media (prefers-color-scheme: dark) {
-        filter: invert(100%);
-      }
+      filter: var(--colorize-black);
     }
   }
 
@@ -117,14 +113,15 @@
     --btn-color: var(--color-text-reversed);
 
     img {
-      filter: invert(100%);
+      filter: var(--colorize-white);
     }
+  }
 
-    @media (prefers-color-scheme: dark) {
-      img {
-        filter: invert(0);
-      }
-    }
+  &:has(input[type=checkbox][disabled]) {
+    cursor: not-allowed;
+    filter: grayscale(100%) contrast(0.5);
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   [disabled] &[type=submit],
@@ -154,11 +151,22 @@
   --hover-filter: brightness(0.7);
 
   img:not(.avatar) {
-    filter: invert(100%);
+    filter: var(--colorize-white);
+  }
+}
 
-    @media (prefers-color-scheme: dark) {
-      filter: invert(0%);
-    }
+@media (forced-colors: active) {
+  .btn--reversed,
+  .btn--negative,
+  .btn:has(input:checked) {
+    --btn-border-color: CanvasText;
+    --hover-color: Highlight;
+    --outline-color: Highlight;
+
+    background-color: CanvasText;
+    color: Canvas;
+    /* Without this, the browser paints a backplate over the button's text */
+    forced-color-adjust: none;
   }
 }
 

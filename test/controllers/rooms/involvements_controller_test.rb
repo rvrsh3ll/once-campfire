@@ -18,7 +18,7 @@ class Rooms::InvolvementsControllerTest < ActionDispatch::IntegrationTest
     end
     end
 
-    assert_turbo_stream_broadcasts [ users(:david), :rooms ], count: 2 do
+    assert_turbo_stream_broadcasts [ users(:david), :rooms ], count: 1 do
     assert_changes -> { memberships(:david_watercooler).reload.involvement }, from: "invisible", to: "everything" do
       put room_involvement_url(rooms(:watercooler)), params: { involvement: "everything" }
       assert_redirected_to room_involvement_url(rooms(:watercooler))
@@ -41,6 +41,15 @@ class Rooms::InvolvementsControllerTest < ActionDispatch::IntegrationTest
       put room_involvement_url(rooms(:david_and_jason)), params: { involvement: "nothing" }
       assert_redirected_to room_involvement_url(rooms(:david_and_jason))
     end
+    end
+  end
+
+  test "a non-admin can update their room involvement" do
+    sign_in :jz
+
+    assert_changes -> { memberships(:jz_designers).reload.involvement }, from: "everything", to: "mentions" do
+      put room_involvement_url(rooms(:designers)), params: { involvement: "mentions" }
+      assert_redirected_to room_involvement_url(rooms(:designers))
     end
   end
 end
